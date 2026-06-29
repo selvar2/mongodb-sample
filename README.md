@@ -34,17 +34,6 @@ NeuraChat is a polished, hackathon-ready chat application. A user types a messag
 
 ---
 
-## Screenshots
-
-| | |
-|---|---|
-| ![NeuraChat web UI](docs/screenshots/01-ui-home.png) | ![Live chat — reply saved to MongoDB](docs/screenshots/02-chat-in-action.png) |
-| **NeuraChat web UI** | **Live chat — reply saved to MongoDB** |
-| ![Deployed via AWS CodeBuild](docs/screenshots/03-codebuild-deploy.png) | ![AWS Bedrock AgentCore runtime (Ready)](docs/screenshots/04-agentcore-runtime.png) |
-| **Deployed via AWS CodeBuild** | **AWS Bedrock AgentCore runtime (Ready)** |
-
----
-
 ## Tech stack
 
 - **Backend:** Python 3.10+ (tested on 3.14), FastAPI + Uvicorn
@@ -96,7 +85,6 @@ NeuraChat is a polished, hackathon-ready chat application. A user types a messag
 ├── web/
 │   ├── server.py          # FastAPI app: GET / , POST /chat , GET /history , GET /health
 │   └── static/            # index.html, style.css, app.js (the chat UI)
-├── docs/screenshots/      # UI + deployment screenshots
 ├── requirements.txt       # web app deps
 ├── .env.example           # copy to .env and fill (placeholders only)
 ├── run.sh                 # one-command local run

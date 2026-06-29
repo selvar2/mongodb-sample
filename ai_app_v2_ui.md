@@ -48,7 +48,6 @@ Browser — answer appears in a chat bubble 💬
 
 > 🧒 Like ordering pizza: you order (browser) → the phone line carries it (FastAPI) → the kitchen cooks (AgentCore + DeepSeek) → they write it in their order book (MongoDB) → the pizza comes back to you (the bubble).
 
-![NeuraChat welcome screen — status dots, suggestion chips, history, badges.](docs/screenshots/01-ui-home.png)
 
 ## ✨ What's new in v2 vs v1
 
@@ -131,9 +130,7 @@ agentcore launch \
 
 > ✅ **Real result:** CodeBuild project `bedrock-agentcore-mongoaiappv2-builder` built the image in about **25–29 seconds**, pushed it to ECR `bedrock-agentcore-mongoaiappv2`, and created the runtime `mongoaiappv2-<RUNTIME_ID>` — Status **READY**. 🎉
 
-![Deployed with AWS CodeBuild — build SUCCEEDED, runtime READY.](docs/screenshots/03-codebuild-deploy.png)
 
-![AWS console: the v2 runtime mongoaiappv2, Status Ready, source ECR.](docs/screenshots/04-agentcore-runtime.png)
 
 ### 5. Save the runtime ARN
 
@@ -207,7 +204,6 @@ AGENT_RUNTIME_ARN="arn:aws:bedrock-agentcore:us-east-1:<account>:runtime/<name>-
 - Each AI reply shows a tiny tag: **"saved to MongoDB · #N total"**.
 - An animated aurora / glassmorphism background, a gradient Send button, and **Enter-to-send**.
 
-![A real chat: DeepSeek answers and the reply is saved to MongoDB (#38).](docs/screenshots/02-chat-in-action.png)
 
 ## 🧪 Testing — does it really work?
 

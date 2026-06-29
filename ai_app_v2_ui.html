@@ -81,7 +81,6 @@ MongoDB Atlas (the notebook)
 Browser — answer appears in a chat bubble 💬</code></pre>
 <div class="kid">🧒 Like ordering pizza: you order (browser) → the phone line carries it (FastAPI) → the kitchen cooks (AgentCore + DeepSeek) → they write it in their order book (MongoDB) → the pizza comes back to you (the bubble).</div>
 
-<img src="docs/screenshots/01-ui-home.png" alt="NeuraChat welcome screen">
 <p class="cap">NeuraChat welcome screen — status dots, suggestion chips, history, badges.</p>
 
 <h2 id="new">✨ What's new in v2 vs v1</h2>
@@ -148,10 +147,8 @@ agentcore launch \
   --env BEDROCK_MODEL_ID="$BEDROCK_MODEL_ID"</code></pre>
 <div class="ok">✅ <strong>Real result:</strong> CodeBuild project <code>bedrock-agentcore-mongoaiappv2-builder</code> built the image in about <strong>25–29 seconds</strong>, pushed it to ECR <code>bedrock-agentcore-mongoaiappv2</code>, and created the runtime <code>mongoaiappv2-<RUNTIME_ID></code> — Status <strong>READY</strong>. 🎉</div>
 
-<img src="docs/screenshots/03-codebuild-deploy.png" alt="CodeBuild deploy">
 <p class="cap">Deployed with AWS CodeBuild — build SUCCEEDED, runtime READY.</p>
 
-<img src="docs/screenshots/04-agentcore-runtime.png" alt="AgentCore runtime in AWS console">
 <p class="cap">AWS console: the v2 runtime mongoaiappv2, Status Ready, source ECR.</p>
 
 <h2><span class="step-h"><span class="num">5</span> Save the runtime ARN</span></h2>
@@ -210,7 +207,6 @@ AGENT_RUNTIME_ARN="arn:aws:bedrock-agentcore:us-east-1:&lt;account&gt;:runtime/&
   <li>An animated aurora / glassmorphism background, a gradient Send button, and <strong>Enter-to-send</strong>.</li>
 </ul>
 
-<img src="docs/screenshots/02-chat-in-action.png" alt="A real chat in NeuraChat">
 <p class="cap">A real chat: DeepSeek answers and the reply is saved to MongoDB (#38).</p>
 
 <h2 id="test">🧪 Testing — does it really work?</h2>
