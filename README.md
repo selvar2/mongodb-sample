@@ -8,7 +8,7 @@
 ![AWS Bedrock](https://img.shields.io/badge/AWS-Bedrock-FF9900?logo=amazonaws&logoColor=white)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
-NeuraChat is a polished, hackathon-ready chat application. A user types a message in a clean web UI; a **FastAPI** backend sends it to a model on **AWS Bedrock**, gets a reply, and stores the conversation in **MongoDB Atlas**. The UI shows the reply, a live history list, and real-time health status. The same agent "brain" can be deployed to **AWS Bedrock AgentCore Runtime** (built in the cloud via **AWS CodeBuild**) for a serverless hosted endpoint — no local Docker required.
+NeuraChat is a polished, hackathon-ready chat application. A user types a message in a clean web UI; a **FastAPI** backend sends it to a model on **AWS Bedrock**, gets a reply, and stores the conversation in **MongoDB Atlas**. The UI shows the reply, a live history list, and real-time health status. The same agent "brain" is **deployed on AWS Bedrock AgentCore Runtime** (built in the cloud via **AWS CodeBuild**), running as a serverless hosted endpoint — no local Docker required.
 
 ---
 
