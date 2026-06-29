@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeuraChat — v2 Web UI over AgentCore</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f1f5f3;color:#102a23;line-height:1.65;padding:40px 16px}
+  .container{max-width:820px;margin:0 auto;background:#fff;border-radius:18px;padding:44px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+  h1{font-size:2rem;font-weight:800;margin-bottom:6px;color:#00684A}
+  h2{font-size:1.35rem;font-weight:700;margin:38px 0 12px;padding-top:22px;border-top:2px solid #e5efe9}
+  .sub{color:#5c6b66;margin-bottom:8px}
+  .lead{background:#e7f6ef;border:1px solid #b6e3cf;border-radius:12px;padding:16px 18px;margin:20px 0}
+  .kid{background:#eef6ff;border-left:4px solid #3b82f6;border-radius:8px;padding:10px 14px;margin:14px 0;font-size:.95rem}
+  .warn{background:#fef3c7;border-left:4px solid #d97706;border-radius:8px;padding:10px 14px;margin:14px 0;font-size:.95rem}
+  .ok{background:#dcfce7;border-left:4px solid #16a34a;border-radius:8px;padding:10px 14px;margin:14px 0;font-size:.95rem}
+  .danger{background:#fee2e2;border-left:4px solid #dc2626;border-radius:8px;padding:12px 16px;margin:16px 0}
+  code{font-family:'SF Mono','Fira Code',monospace;background:#eef2f0;padding:2px 7px;border-radius:5px;font-size:.88em;word-break:break-word}
+  pre{background:#0f2e25;color:#e8f5ee;padding:14px 18px;border-radius:10px;overflow-x:auto;font-family:'SF Mono','Fira Code',monospace;font-size:.82rem;margin:12px 0;position:relative}
+  pre code{background:none;padding:0;color:inherit;font-size:inherit}
+  pre .copy{position:absolute;top:8px;right:10px;background:rgba(255,255,255,.12);border:none;color:#bfe6d4;padding:4px 10px;border-radius:6px;cursor:pointer;font-size:.72rem;font-family:inherit}
+  pre .copy:hover{background:rgba(255,255,255,.25);color:#fff}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.92rem}
+  th,td{padding:9px 12px;text-align:left;border-bottom:1px solid #e5efe9;vertical-align:top}
+  th{background:#f3faf6;font-weight:700}
+  .num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;background:#00684A;color:#fff;border-radius:50%;font-weight:700;margin-right:8px;font-size:.9rem;flex-shrink:0}
+  .step-h{display:flex;align-items:center}
+  ul{padding-left:22px}
+  img{max-width:100%;border-radius:12px;border:1px solid #e5efe9;margin:14px 0 4px;display:block}
+  .cap{color:#5c6b66;font-size:.85rem;margin-bottom:18px;text-align:center}
+  .toc a{color:#00684A;text-decoration:none}
+  .toc a:hover{text-decoration:underline}
+  .footer{margin-top:36px;padding-top:18px;border-top:1px solid #e5efe9;font-size:.85rem;color:#9aa8a3;text-align:center}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>💬 NeuraChat — v2 Web UI over AgentCore</h1>
+<p class="sub">A pretty chat web page for our AI agent. Beginner-friendly — even a 10-year-old can follow along.</p>
+
+<div class="lead">
+  <strong>🤔 What is this?</strong><br>
+  In <strong>v1</strong>, our AI was like a <strong>robot with no face</strong> 🤖 — you could only talk to it by typing commands in a black box (the terminal).<br><br>
+  In <strong>v2</strong>, we gave the robot a <strong>beautiful face</strong>: a web page called <strong>NeuraChat</strong>. You type in a chat box and answers pop up in bubbles, just like texting a friend! 📱<br><br>
+  Behind the scenes it still uses the same brain: <strong>DeepSeek</strong> (the AI living on AWS Bedrock) and <strong>MongoDB Atlas</strong> (the notebook that remembers chats). The brand-new part is a <strong>FastAPI web server</strong> that connects the pretty page to the agent.
+</div>
+
+<div class="kid">🧒 <strong>Picture it:</strong> v1 = talking through a keyhole. v2 = a real front door with a doorbell and a window. Same house, much friendlier!</div>
+
+<h2>🗂️ Table of Contents</h2>
+<ul class="toc">
+  <li><a href="#arch">How the pieces connect (architecture)</a></li>
+  <li><a href="#new">What's new in v2 vs v1</a></li>
+  <li><a href="#tree">Project folder map</a></li>
+  <li><a href="#need">What you need first</a></li>
+  <li><a href="#steps">Step-by-step build &amp; deploy</a></li>
+  <li><a href="#code">The key code</a></li>
+  <li><a href="#tour">UI tour (what the page has)</a></li>
+  <li><a href="#test">Testing — does it really work?</a></li>
+  <li><a href="#trouble">Troubleshooting (real bumps we hit)</a></li>
+  <li><a href="#sec">Keeping secrets safe</a></li>
+  <li><a href="#check">Final checklist</a></li>
+</ul>
+
+<h2 id="arch">🔗 How the pieces connect</h2>
+<p>When you press <strong>Send</strong>, your message takes a little journey and comes back as an answer:</p>
+<pre><button class="copy" onclick="copyText('cmd1')">Copy</button><code id="cmd1">Browser (NeuraChat UI)
+        │  you type a message + press Send
+        ▼
+FastAPI  /chat
+        │  boto3 invoke_agent_runtime(...)
+        ▼
+AWS Bedrock AgentCore runtime (mongoaiappv2)
+        │  DeepSeek writes a reply + saves it
+        ▼
+MongoDB Atlas (the notebook)
+        │  JSON answer travels back
+        ▼
+Browser — answer appears in a chat bubble 💬</code></pre>
+<div class="kid">🧒 Like ordering pizza: you order (browser) → the phone line carries it (FastAPI) → the kitchen cooks (AgentCore + DeepSeek) → they write it in their order book (MongoDB) → the pizza comes back to you (the bubble).</div>
+
+<img src="docs/screenshots/01-ui-home.png" alt="NeuraChat welcome screen">
+<p class="cap">NeuraChat welcome screen — status dots, suggestion chips, history, badges.</p>
+
+<h2 id="new">✨ What's new in v2 vs v1</h2>
+<table>
+  <tr><th>Thing</th><th>v1 (old)</th><th>v2 (new)</th></tr>
+  <tr><td>How you talk to it</td><td>Command line only 🖥️</td><td>A pretty web page 💬</td></tr>
+  <tr><td>Backend</td><td>none</td><td>FastAPI with <code>/chat</code>, <code>/history</code>, <code>/health</code></td></tr>
+  <tr><td>How it's built &amp; deployed</td><td>Finch (build on your laptop)</td><td>AWS CodeBuild (builds in the cloud ☁️)</td></tr>
+  <tr><td>The old version</td><td>—</td><td>Kept safe and untouched in its own folder</td></tr>
+</table>
+<div class="ok">✅ No Docker or Finch needed anymore! CodeBuild does the heavy building up in the cloud for us.</div>
+
+<h2 id="tree">📁 Project folder map</h2>
+<pre><button class="copy" onclick="copyText('cmd2')">Copy</button><code id="cmd2">agentcore-chat-ui-v2/
+  agent/                  # the brain (CodeBuild-deployed)
+    config.py
+    database.py
+    agent.py
+    main.py
+    __init__.py
+    requirements.txt
+  web/
+    server.py             # FastAPI server
+    static/
+      index.html          # the stunning UI
+      style.css
+      app.js
+  docs/screenshots/
+  requirements.txt
+  .env.example
+  .gitignore
+  README.md
+  ai_app_v2_ui.md
+  ai_app_v2_ui.html</code></pre>
+
+<h2 id="need">🎒 What you need first</h2>
+<ul>
+  <li><strong>Python 3.10 or newer</strong> (we used Python 3.14).</li>
+  <li>An <strong>AWS account</strong> with Bedrock turned on in <code>us-east-1</code>, and an AgentCore runtime already deployed.</li>
+  <li>A <strong>MongoDB Atlas</strong> cluster (the cloud notebook).</li>
+  <li>The <strong>bedrock-agentcore-starter-toolkit</strong> (the helper that deploys the agent).</li>
+</ul>
+<div class="kid">🧒 Our real setup: AWS account <code><AWS_ACCOUNT_ID></code>, region <code>us-east-1</code>, model <code>deepseek.v3.2</code>, FastAPI 0.138 + uvicorn.</div>
+
+<h2 id="steps">🛠️ Step-by-step build &amp; deploy</h2>
+
+<h2><span class="step-h"><span class="num">1</span> Make the v2 folder &amp; copy the brain</span></h2>
+<p>Create the new <code>agentcore-chat-ui-v2</code> folder, copy the <code>agent/</code> brain over from v1, and add an <code>agent/requirements.txt</code> listing <code>bedrock-agentcore</code>, <code>boto3</code>, and <code>pymongo[srv]</code>. (v1 stays untouched in its own folder!)</p>
+
+<h2><span class="step-h"><span class="num">2</span> Make a venv &amp; install everything</span></h2>
+<pre><button class="copy" onclick="copyText('cmd3')">Copy</button><code id="cmd3">python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt "botocore[crt]" bedrock-agentcore-starter-toolkit</code></pre>
+<div class="kid">🧒 A <strong>venv</strong> is a clean lunchbox just for this project's tools, so they don't get mixed up with everything else on your computer.</div>
+
+<h2><span class="step-h"><span class="num">3</span> Configure the agent</span></h2>
+<pre><button class="copy" onclick="copyText('cmd4')">Copy</button><code id="cmd4">agentcore configure -e agent/main.py -n mongoaiappv2 -rf agent/requirements.txt --disable-memory</code></pre>
+
+<h2><span class="step-h"><span class="num">4</span> Deploy with CodeBuild (in the cloud)</span></h2>
+<p>Notice there is <strong>no</strong> <code>--local-build</code> — that's what tells it to build up in the cloud with CodeBuild:</p>
+<pre><button class="copy" onclick="copyText('cmd5')">Copy</button><code id="cmd5">set -a; source .env; set +a
+agentcore launch \
+  --env MONGODB_URI="$MONGODB_URI" --env MONGODB_DATABASE="$MONGODB_DATABASE" \
+  --env MONGODB_COLLECTION="$MONGODB_COLLECTION" --env AWS_REGION="$AWS_REGION" \
+  --env BEDROCK_MODEL_ID="$BEDROCK_MODEL_ID"</code></pre>
+<div class="ok">✅ <strong>Real result:</strong> CodeBuild project <code>bedrock-agentcore-mongoaiappv2-builder</code> built the image in about <strong>25–29 seconds</strong>, pushed it to ECR <code>bedrock-agentcore-mongoaiappv2</code>, and created the runtime <code>mongoaiappv2-<RUNTIME_ID></code> — Status <strong>READY</strong>. 🎉</div>
+
+<img src="docs/screenshots/03-codebuild-deploy.png" alt="CodeBuild deploy">
+<p class="cap">Deployed with AWS CodeBuild — build SUCCEEDED, runtime READY.</p>
+
+<img src="docs/screenshots/04-agentcore-runtime.png" alt="AgentCore runtime in AWS console">
+<p class="cap">AWS console: the v2 runtime mongoaiappv2, Status Ready, source ECR.</p>
+
+<h2><span class="step-h"><span class="num">5</span> Save the runtime ARN</span></h2>
+<p>Copy the runtime ARN into your <code>.env</code> file as <code>AGENT_RUNTIME_ARN</code>. Ours is:</p>
+<pre><button class="copy" onclick="copyText('cmd6')">Copy</button><code id="cmd6">AGENT_RUNTIME_ARN="arn:aws:bedrock-agentcore:us-east-1:<AWS_ACCOUNT_ID>:runtime/mongoaiappv2-<RUNTIME_ID>"</code></pre>
+
+<h2><span class="step-h"><span class="num">6</span> Run the web app!</span></h2>
+<pre><button class="copy" onclick="copyText('cmd7')">Copy</button><code id="cmd7">.venv/bin/uvicorn web.server:app --port 8000</code></pre>
+<p>Then open 👉 <code>http://localhost:8000</code> in your browser and start chatting!</p>
+
+<h2 id="code">🧩 The key code</h2>
+
+<p><strong>web/server.py</strong> — the FastAPI server (the most important parts):</p>
+<pre><button class="copy" onclick="copyText('cmd8')">Copy</button><code id="cmd8">import boto3, json, os, time
+from fastapi import FastAPI
+_bedrock = boto3.client("bedrock-agentcore", region_name=AWS_REGION)
+
+@app.post("/chat")
+def chat(body):
+    resp = _bedrock.invoke_agent_runtime(
+        agentRuntimeArn=AGENT_RUNTIME_ARN,
+        runtimeSessionId=session_id,           # must be >= 33 chars
+        payload=json.dumps({"prompt": body.message}).encode(),
+    )
+    data = json.loads(resp["response"].read())
+    return data    # {reply, saved_id, history_count}
+
+@app.get("/history")
+def history(limit=12):
+    return {"items": database.get_history(limit=limit)}   # reads MongoDB
+
+@app.get("/health")
+def health():
+    return {"ok": True, "runtime_configured": bool(AGENT_RUNTIME_ARN), "mongodb_ok": database.ping()}</code></pre>
+
+<p><strong>agent/main.py</strong> — a clever import trick (this fixed a real bug!). The agent files use a try/except so they work both as a Python package (for FastAPI) <em>and</em> when CodeBuild flattens them into <code>/app</code> inside the container:</p>
+<pre><button class="copy" onclick="copyText('cmd9')">Copy</button><code id="cmd9">try:
+    from . import agent, database     # package context
+except ImportError:
+    import agent, database            # flattened in the container (/app)</code></pre>
+
+<p><strong>.env.example</strong> — placeholders only. <strong>Never</strong> put real passwords here!</p>
+<pre><button class="copy" onclick="copyText('cmd10')">Copy</button><code id="cmd10">MONGODB_URI="mongodb+srv://&lt;username&gt;:&lt;password&gt;@&lt;cluster-url&gt;/?retryWrites=true&amp;w=majority"
+MONGODB_DATABASE="ai_agentcore_test_db"
+MONGODB_COLLECTION="conversations"
+AWS_REGION="us-east-1"
+BEDROCK_MODEL_ID="deepseek.v3.2"
+AGENT_RUNTIME_ARN="arn:aws:bedrock-agentcore:us-east-1:&lt;account&gt;:runtime/&lt;name&gt;-&lt;id&gt;"</code></pre>
+
+<h2 id="tour">🎨 UI tour — what the page has</h2>
+<ul>
+  <li><strong>"NeuraChat" brand</strong> at the top.</li>
+  <li>A <strong>left sidebar</strong> with live <strong>status dots</strong> (AgentCore runtime, MongoDB Atlas, DeepSeek v3.2 — all green when healthy 🟢), a <strong>"Recent conversations"</strong> list (loaded from <code>/history</code>), and tech badges (Bedrock, AgentCore, FastAPI, Atlas).</li>
+  <li>A big <strong>chat area</strong>: a welcome screen with suggestion chips, animated message bubbles (you = purple, AI = dark), and a <strong>typing indicator</strong> (three bouncing dots) while DeepSeek thinks.</li>
+  <li>Each AI reply shows a tiny tag: <strong>"saved to MongoDB · #N total"</strong>.</li>
+  <li>An animated aurora / glassmorphism background, a gradient Send button, and <strong>Enter-to-send</strong>.</li>
+</ul>
+
+<img src="docs/screenshots/02-chat-in-action.png" alt="A real chat in NeuraChat">
+<p class="cap">A real chat: DeepSeek answers and the reply is saved to MongoDB (#38).</p>
+
+<h2 id="test">🧪 Testing — does it really work?</h2>
+<p>Yes! Every test below really passed:</p>
+<ul>
+  <li><code>GET /health</code> → <code>{"ok":true,"runtime_configured":true,"mongodb_ok":true,...}</code></li>
+  <li><code>POST /chat {"message":"Hello..."}</code> → returned <code>{"reply":"...","saved_id":"6a416bc0...","history_count":34}</code></li>
+  <li>In the browser, we asked <strong>"Explain MongoDB in one sentence."</strong> DeepSeek replied:<br>
+  <em>"MongoDB is a flexible NoSQL database that stores data in JSON-like documents, enabling scalable and dynamic data models for modern applications."</em><br>
+  It was saved to MongoDB (<strong>#38 total</strong>) and appeared in the history list. 🎉</li>
+</ul>
+<div class="ok">✅ Chat works end-to-end in the browser, and the data really lands in MongoDB.</div>
+
+<h2 id="trouble">🐞 Troubleshooting (real bumps we hit)</h2>
+
+<div class="danger">⚠️ <strong>The import bug.</strong> Our first CodeBuild deploy <em>started but crashed</em>. CloudWatch showed <code>ImportError: attempted relative import with no known parent package</code> at <code>/app/main.py</code>. Why? CodeBuild flattened the agent files into <code>/app</code> and ran <code>python main.py</code>, so <code>from . import ...</code> broke. <strong>Fix:</strong> wrap the imports in try/except (relative first, then absolute) in <code>main.py</code>, <code>agent.py</code>, and <code>database.py</code>, then redeploy. After that, it worked! ✅</div>
+
+<div class="warn">⚠️ <strong>"Missing Dependency botocore[crt]".</strong> boto3 complained. Fix: <code>pip install "botocore[crt]"</code>.</div>
+
+<div class="warn">⚠️ <strong>Cold start.</strong> The first <code>/chat</code> after a deploy (or after the runtime sits idle) can take 20–40 seconds or even time out once. Just send again — or watch the typing dots keep spinning, then resolve. A quick "warmup" message wakes it up. ☕</div>
+
+<div class="warn">⚠️ <strong>Session ID too short.</strong> The <code>runtimeSessionId</code> must be <strong>at least 33 characters</strong> or <code>invoke_agent_runtime</code> throws an error.</div>
+
+<h2 id="sec">🔒 Keeping secrets safe</h2>
+<ul>
+  <li>Secrets live <strong>only</strong> in <code>.env</code> (set <code>chmod 600</code> and keep it gitignored). All the examples use <code>&lt;placeholders&gt;</code>.</li>
+  <li>The FastAPI app runs <strong>locally</strong> and uses your AWS credentials to call AgentCore. Don't put it on the public internet without adding a login first.</li>
+</ul>
+<div class="danger">⚠️ Atlas still allows <code>0.0.0.0/0</code> (that means "anyone, anywhere can try to connect") from earlier testing. <strong>Tighten this</strong> when you're done so only your computer can reach the database!</div>
+<div class="kid">🧒 Never give your house key to strangers. Same with passwords and database access!</div>
+
+<h2 id="check">✅ Final checklist</h2>
+<table>
+  <tr><th>Step</th><th>Done?</th></tr>
+  <tr><td>v2 folder created (v1 untouched)</td><td>✅</td></tr>
+  <tr><td>Brain copied from v1</td><td>✅</td></tr>
+  <tr><td>venv + dependencies installed</td><td>✅</td></tr>
+  <tr><td>Agent deployed via CodeBuild (READY)</td><td>✅</td></tr>
+  <tr><td>FastAPI backend (<code>/chat</code> <code>/history</code> <code>/health</code>)</td><td>✅</td></tr>
+  <tr><td>Stunning UI built</td><td>✅</td></tr>
+  <tr><td>Ran locally</td><td>✅</td></tr>
+  <tr><td>Chat works end-to-end in the browser</td><td>✅</td></tr>
+  <tr><td>Data saved to MongoDB</td><td>✅</td></tr>
+  <tr><td>Screenshots captured &amp; verified</td><td>✅</td></tr>
+  <tr><td>Docs written</td><td>✅</td></tr>
+</table>
+<div class="ok">🚀 Everything works. NeuraChat is alive — go say hello to your AI!</div>
+
+<div class="footer">v2 built 2026-06-29. The UI, CodeBuild deploy, and a live chat were all really run; every screenshot was captured from the real page and verified.</div>
+
+</div>
+<script>function copyText(id){const t=document.getElementById(id).innerText;navigator.clipboard.writeText(t);alert("Copied!");}</script>
+</body>
+</html>

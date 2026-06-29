@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NeuraChat · AgentCore + MongoDB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="aurora"><span></span><span></span><span></span></div>
+
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar glass">
+    <div class="brand">
+      <div class="brand-mark">◈</div>
+      <div>
+        <h1>NeuraChat</h1>
+        <p class="tagline">Agentic AI · MongoDB</p>
+      </div>
+    </div>
+
+    <div class="status-card">
+      <div class="status-row"><span class="dot" id="dotRuntime"></span> AgentCore runtime</div>
+      <div class="status-row"><span class="dot" id="dotDb"></span> MongoDB Atlas</div>
+      <div class="status-row"><span class="dot on"></span> Agentic AI</div>
+    </div>
+
+    <div class="history">
+      <div class="history-head">
+        <span>Recent conversations</span>
+        <button id="refreshHistory" title="Refresh" class="ghost-btn">⟳</button>
+      </div>
+      <div id="historyList" class="history-list">
+        <div class="history-empty">No conversations yet.</div>
+      </div>
+    </div>
+
+    <div class="badges">
+      <span class="badge b1">Bedrock</span>
+      <span class="badge b2">AgentCore</span>
+      <span class="badge b3">FastAPI</span>
+      <span class="badge b4">Atlas</span>
+    </div>
+  </aside>
+
+  <!-- Chat -->
+  <main class="chat glass">
+    <header class="chat-head">
+      <div>
+        <h2>Ask me anything</h2>
+        <p class="sub">Your message is answered by an AI agent and saved to MongoDB.</p>
+      </div>
+      <div class="live"><span class="pulse"></span> live</div>
+    </header>
+
+    <div id="messages" class="messages">
+      <div class="welcome">
+        <div class="welcome-orb">✨</div>
+        <h3>Welcome to NeuraChat</h3>
+        <p>Try: <button class="chip" data-fill="Hello, can you save this conversation?">Hello, can you save this conversation?</button></p>
+        <p><button class="chip" data-fill="Give me one fun fact about the ocean.">One fun fact about the ocean</button>
+           <button class="chip" data-fill="Explain MongoDB in one sentence.">Explain MongoDB simply</button></p>
+      </div>
+    </div>
+
+    <form id="composer" class="composer">
+      <textarea id="input" rows="1" placeholder="Type your message…  (Enter to send, Shift+Enter for newline)"></textarea>
+      <button id="send" type="submit" class="send-btn" aria-label="Send">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M3.4 20.4 21 12 3.4 3.6 3 10l12 2-12 2z"/></svg>
+      </button>
+    </form>
+  </main>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

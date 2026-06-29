@@ -1,0 +1,27 @@
+# ---- Secrets: never commit ----
+.env
+.env.*
+!.env.example
+*.bak
+*.pem
+*.key
+
+# ---- AgentCore / build artifacts (contain account/role ARNs) ----
+.bedrock_agentcore.yaml
+.bedrock_agentcore/
+
+# ---- Python ----
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# ---- Tooling / OS ----
+.claude/
+.DS_Store
+**/.DS_Store
+*.log
+.vscode/
+.idea/
