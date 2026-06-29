@@ -1,4 +1,5 @@
 """MongoDB helper — save and read conversations. Connection string comes from env."""
+import re
 from datetime import datetime, timezone
 
 from pymongo import MongoClient
@@ -34,6 +35,34 @@ def save_conversation(user_message: str, ai_reply: str) -> str:
     }
     result = _collection().insert_one(doc)
     return str(result.inserted_id)
+
+
+def search_conversations(keywords: str, limit: int = 8) -> list[dict]:
+    """Find past conversations matching free-text keywords.
+
+    Splits the keywords into terms and matches any of them (case-insensitive)
+    against either the user's message or the AI reply. Newest first.
+    """
+    terms = [t for t in (keywords or "").split() if len(t) > 1]
+    if terms:
+        pattern = "|".join(re.escape(t) for t in terms)
+        rx = {"$regex": pattern, "$options": "i"}
+        query = {"$or": [{"user_message": rx}, {"ai_reply": rx}]}
+    else:
+        query = {}
+    docs = (
+        _collection()
+        .find(query, {"user_message": 1, "ai_reply": 1, "created_at": 1})
+        .sort("created_at", -1)
+        .limit(limit)
+    )
+    matches = []
+    for d in docs:
+        d["_id"] = str(d["_id"])
+        if isinstance(d.get("created_at"), datetime):
+            d["created_at"] = d["created_at"].isoformat()
+        matches.append(d)
+    return matches
 
 
 def count_conversations() -> int:

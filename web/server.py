@@ -85,7 +85,19 @@ def chat(body: ChatIn):
     if not message:
         return JSONResponse({"error": "Please type a message."}, status_code=400)
     try:
-        reply = (brain.ask(message) or "").strip()
+        # Natural-language recall: if the user is asking to search past
+        # conversations, retrieve matches from MongoDB and answer from them.
+        matched = None
+        try:
+            decision = brain.route(message)
+            if decision.get("search"):
+                keywords = decision.get("keywords") or message
+                matched = database.search_conversations(keywords, limit=8)
+                reply = (brain.answer_from_history(message, matched) or "").strip()
+            else:
+                reply = (brain.ask(message) or "").strip()
+        except Exception:
+            reply = (brain.ask(message) or "").strip()
         if not reply:
             return JSONResponse(
                 {"error": "The model returned an empty reply. Please try again."},
