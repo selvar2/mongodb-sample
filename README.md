@@ -17,7 +17,7 @@ NeuraChat is a polished, hackathon-ready chat application. A user types a messag
 - **Model-agnostic** — swap the model by changing one env var, `BEDROCK_MODEL_ID`. No code or UI changes (e.g. Claude Haiku 4.5 ⇄ DeepSeek).
 - **Secrets only via environment** — everything comes from `.env` (gitignored). Nothing is hardcoded; nothing secret is committed.
 - **Portable** — no hardcoded local paths. Runs from a fresh clone (GitHub Copilot workspace, Codespaces, or laptop) with zero build step.
-- **Two model-call paths** — (a) FastAPI calls Bedrock **in-process** (lowest latency, default) and (b) optional call to the deployed **AgentCore runtime** via `invoke_agent_runtime`.
+- **Two model-call paths** — (a) FastAPI calls Bedrock **in-process** (lowest latency, default) and (b) routes to the **already-deployed AgentCore runtime** via `invoke_agent_runtime`.
 
 ---
 
@@ -28,7 +28,7 @@ NeuraChat is a polished, hackathon-ready chat application. A user types a messag
 - MongoDB-backed conversation history
 - Live health / status reporting
 - Polished, responsive UI (glassmorphism, typing indicator, history panel)
-- Optional serverless deployment to AWS Bedrock AgentCore
+- Serverless deployment on AWS Bedrock AgentCore (live — built via CodeBuild)
 - Zero build step — vanilla HTML/CSS/JS, no bundler
 - Portable, clone-and-run
 
@@ -48,7 +48,7 @@ NeuraChat is a polished, hackathon-ready chat application. A user types a messag
 ## Tech stack
 
 - **Backend:** Python 3.10+ (tested on 3.14), FastAPI + Uvicorn
-- **AWS:** boto3 (Bedrock Runtime), optional Bedrock AgentCore Runtime
+- **AWS:** boto3 (Bedrock Runtime), Bedrock AgentCore Runtime (deployed)
 - **Database:** PyMongo → MongoDB Atlas
 - **Frontend:** vanilla HTML / CSS / JS (no build step)
 - **Deploy tooling:** `bedrock-agentcore-starter-toolkit` + AWS CodeBuild
@@ -64,7 +64,7 @@ NeuraChat is a polished, hackathon-ready chat application. A user types a messag
    (chat UI)     │  GET / · POST /chat          │
                  │  GET /history · GET /health  │
                  └───────┬───────────────┬──────┘
-                         │ (a) default   │ (b) optional
+                         │ (a) default   │ (b) deployed
                 in-process boto3   invoke_agent_runtime
                          │               │
                  ┌───────▼──────┐  ┌─────▼──────────────────┐
@@ -164,9 +164,9 @@ Copy `.env.example` to `.env` and fill in your values. **Use the placeholders be
 
 ---
 
-## Deploy to AWS AgentCore (CodeBuild) — optional
+## Deploy / Re-deploy to AWS AgentCore (CodeBuild)
 
-Build and host the agent as a serverless runtime. **No local Docker needed** — AWS CodeBuild builds the arm64 image in the cloud.
+The agent is **already deployed** as a serverless AgentCore runtime. Use the steps below to re-deploy or to deploy your own copy. **No local Docker needed** — AWS CodeBuild builds the arm64 image in the cloud.
 
 ```bash
 .venv/bin/pip install bedrock-agentcore-starter-toolkit
